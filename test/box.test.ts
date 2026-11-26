@@ -55,4 +55,18 @@ test('attribute conflict and partial failure keep content and history unchanged'
  s.editor.execute(new SetCommand('b','stroke','blue',s.factory.registry));s.router.run('undo');assert.equal(s.codec.encode(s.editor.snapshot()),before);
  s.router.run('undo');assert.equal(s.editor.snapshot().find('b'),undefined);
 });
+test('multi-part attribute edits are one undo unit and partial failure preserves redo',()=>{
+ const s=session();s.router.run('create box b 0 0 10 10 "b"');
+ s.factory.registry.attribute({name:'multi',handles:(_shape,attr)=>attr==='both',apply:shape=>{
+  (shape as Box).body().set('fill','orange');(shape as Box).title().set('text','both changed');
+ }});
+ s.factory.registry.attribute({name:'partial',handles:(_shape,attr)=>attr==='fail-both',apply:shape=>{
+  (shape as Box).body().set('fill','red');(shape as Box).title().set('text','must roll back');throw Error('partial failure');
+ }});
+ const before=s.codec.encode(s.editor.snapshot());s.router.run('set b both x');
+ const after=s.codec.encode(s.editor.snapshot());assert.notEqual(after,before);
+ s.router.run('undo');assert.equal(s.codec.encode(s.editor.snapshot()),before);
+ assert.match(s.router.run('set b fail-both x'),/partial failure/);assert.equal(s.codec.encode(s.editor.snapshot()),before);
+ assert.doesNotMatch(s.router.run('redo'),/^error:/);assert.equal(s.codec.encode(s.editor.snapshot()),after);
+});
 
