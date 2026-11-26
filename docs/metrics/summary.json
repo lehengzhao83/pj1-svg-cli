@@ -1,0 +1,40 @@
+{
+  "baseline": "final",
+  "target": "p2 code snapshot",
+  "method": "TypeScript AST: function base + branches/loops/catch/cases/short-circuit operators; CLI only",
+  "before": {
+    "kernel": {
+      "files": 33,
+      "lines": 967,
+      "complexity": 353
+    },
+    "assembly": {
+      "files": 1,
+      "lines": 6,
+      "complexity": 0
+    },
+    "plugin": {
+      "files": 0,
+      "lines": 0,
+      "complexity": 0
+    }
+  },
+  "after": {
+    "kernel": {
+      "files": 41,
+      "lines": 1075,
+      "complexity": 394
+    },
+    "assembly": {
+      "files": 6,
+      "lines": 103,
+      "complexity": 45
+    },
+    "plugin": {
+      "files": 4,
+      "lines": 139,
+      "complexity": 55
+    }
+  },
+  "complexityDelta": 141
+}

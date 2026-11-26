@@ -1,0 +1,18 @@
+[
+  {
+    "file": "vscode-extension/src/OutlineParser.ts",
+    "lines": 19
+  },
+  {
+    "file": "vscode-extension/src/SvgFileDecorationProvider.ts",
+    "lines": 11
+  },
+  {
+    "file": "vscode-extension/src/SvgOutlineProvider.ts",
+    "lines": 14
+  },
+  {
+    "file": "vscode-extension/src/extension.ts",
+    "lines": 11
+  }
+]

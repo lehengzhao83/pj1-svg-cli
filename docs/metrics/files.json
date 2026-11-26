@@ -1,0 +1,601 @@
+{
+  "before": [
+    {
+      "file": "src/application/Editor.ts",
+      "category": "kernel",
+      "responsibility": "Editor",
+      "lines": 50,
+      "complexity": 17
+    },
+    {
+      "file": "src/cli/CommandRouter.ts",
+      "category": "kernel",
+      "responsibility": "CommandRouter",
+      "lines": 109,
+      "complexity": 44
+    },
+    {
+      "file": "src/cli/Repl.ts",
+      "category": "kernel",
+      "responsibility": "Repl",
+      "lines": 21,
+      "complexity": 8
+    },
+    {
+      "file": "src/cli/Token.ts",
+      "category": "kernel",
+      "responsibility": "Token",
+      "lines": 3,
+      "complexity": 1
+    },
+    {
+      "file": "src/cli/Tokenizer.ts",
+      "category": "kernel",
+      "responsibility": "Tokenizer",
+      "lines": 25,
+      "complexity": 13
+    },
+    {
+      "file": "src/cli/TreeRenderer.ts",
+      "category": "kernel",
+      "responsibility": "TreeRenderer",
+      "lines": 28,
+      "complexity": 13
+    },
+    {
+      "file": "src/commands/AddToCommand.ts",
+      "category": "kernel",
+      "responsibility": "AddToCommand",
+      "lines": 13,
+      "complexity": 3
+    },
+    {
+      "file": "src/commands/CommandHistory.ts",
+      "category": "kernel",
+      "responsibility": "CommandHistory",
+      "lines": 41,
+      "complexity": 9
+    },
+    {
+      "file": "src/commands/CreateCommand.ts",
+      "category": "kernel",
+      "responsibility": "CreateCommand",
+      "lines": 12,
+      "complexity": 4
+    },
+    {
+      "file": "src/commands/DeleteCommand.ts",
+      "category": "kernel",
+      "responsibility": "DeleteCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/EditCommand.ts",
+      "category": "kernel",
+      "responsibility": "EditCommand",
+      "lines": 28,
+      "complexity": 6
+    },
+    {
+      "file": "src/commands/GroupCommand.ts",
+      "category": "kernel",
+      "responsibility": "GroupCommand",
+      "lines": 26,
+      "complexity": 11
+    },
+    {
+      "file": "src/commands/MoveCommand.ts",
+      "category": "kernel",
+      "responsibility": "MoveCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/ReorderCommand.ts",
+      "category": "kernel",
+      "responsibility": "ReorderCommand",
+      "lines": 12,
+      "complexity": 4
+    },
+    {
+      "file": "src/commands/ScaleCommand.ts",
+      "category": "kernel",
+      "responsibility": "ScaleCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/SetCommand.ts",
+      "category": "kernel",
+      "responsibility": "SetCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/UngroupCommand.ts",
+      "category": "kernel",
+      "responsibility": "UngroupCommand",
+      "lines": 23,
+      "complexity": 8
+    },
+    {
+      "file": "src/domain/Circle.ts",
+      "category": "kernel",
+      "responsibility": "Circle",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/Ellipse.ts",
+      "category": "kernel",
+      "responsibility": "Ellipse",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/GeometricShape.ts",
+      "category": "kernel",
+      "responsibility": "GeometricShape",
+      "lines": 55,
+      "complexity": 18
+    },
+    {
+      "file": "src/domain/Group.ts",
+      "category": "kernel",
+      "responsibility": "Group",
+      "lines": 49,
+      "complexity": 19
+    },
+    {
+      "file": "src/domain/Line.ts",
+      "category": "kernel",
+      "responsibility": "Line",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/Numbers.ts",
+      "category": "kernel",
+      "responsibility": "Numbers",
+      "lines": 23,
+      "complexity": 9
+    },
+    {
+      "file": "src/domain/Rect.ts",
+      "category": "kernel",
+      "responsibility": "Rect",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/Shape.ts",
+      "category": "kernel",
+      "responsibility": "Shape",
+      "lines": 56,
+      "complexity": 21
+    },
+    {
+      "file": "src/domain/ShapeDefinition.ts",
+      "category": "kernel",
+      "responsibility": "ShapeDefinition",
+      "lines": 34,
+      "complexity": 18
+    },
+    {
+      "file": "src/domain/ShapeFactory.ts",
+      "category": "kernel",
+      "responsibility": "ShapeFactory",
+      "lines": 30,
+      "complexity": 10
+    },
+    {
+      "file": "src/domain/SvgDocument.ts",
+      "category": "kernel",
+      "responsibility": "SvgDocument",
+      "lines": 57,
+      "complexity": 20
+    },
+    {
+      "file": "src/domain/Text.ts",
+      "category": "kernel",
+      "responsibility": "Text",
+      "lines": 23,
+      "complexity": 6
+    },
+    {
+      "file": "src/domain/XmlValue.ts",
+      "category": "kernel",
+      "responsibility": "XmlValue",
+      "lines": 7,
+      "complexity": 2
+    },
+    {
+      "file": "src/infrastructure/NodeDocumentStore.ts",
+      "category": "kernel",
+      "responsibility": "NodeDocumentStore",
+      "lines": 27,
+      "complexity": 6
+    },
+    {
+      "file": "src/infrastructure/SvgCodec.ts",
+      "category": "kernel",
+      "responsibility": "SvgCodec",
+      "lines": 109,
+      "complexity": 63
+    },
+    {
+      "file": "src/main.ts",
+      "category": "assembly",
+      "responsibility": "main",
+      "lines": 6,
+      "complexity": 0
+    },
+    {
+      "file": "src/ports/DocumentStore.ts",
+      "category": "kernel",
+      "responsibility": "DocumentStore",
+      "lines": 6,
+      "complexity": 0
+    }
+  ],
+  "after": [
+    {
+      "file": "src/application/Editor.ts",
+      "category": "kernel",
+      "responsibility": "Editor",
+      "lines": 55,
+      "complexity": 20
+    },
+    {
+      "file": "src/builtins/BuiltinCommand.ts",
+      "category": "plugin",
+      "responsibility": "BuiltinCommand",
+      "lines": 7,
+      "complexity": 2
+    },
+    {
+      "file": "src/builtins/BuiltinCommands.ts",
+      "category": "plugin",
+      "responsibility": "BuiltinCommands",
+      "lines": 98,
+      "complexity": 42
+    },
+    {
+      "file": "src/builtins/BuiltinShapeFactory.ts",
+      "category": "plugin",
+      "responsibility": "BuiltinShapeFactory",
+      "lines": 27,
+      "complexity": 8
+    },
+    {
+      "file": "src/builtins/BuiltinShapeProvider.ts",
+      "category": "plugin",
+      "responsibility": "BuiltinShapeProvider",
+      "lines": 7,
+      "complexity": 3
+    },
+    {
+      "file": "src/cli/CommandRouter.ts",
+      "category": "kernel",
+      "responsibility": "CommandRouter",
+      "lines": 109,
+      "complexity": 44
+    },
+    {
+      "file": "src/cli/Repl.ts",
+      "category": "kernel",
+      "responsibility": "Repl",
+      "lines": 21,
+      "complexity": 8
+    },
+    {
+      "file": "src/cli/Token.ts",
+      "category": "kernel",
+      "responsibility": "Token",
+      "lines": 3,
+      "complexity": 1
+    },
+    {
+      "file": "src/cli/Tokenizer.ts",
+      "category": "kernel",
+      "responsibility": "Tokenizer",
+      "lines": 25,
+      "complexity": 13
+    },
+    {
+      "file": "src/cli/TreeRenderer.ts",
+      "category": "kernel",
+      "responsibility": "TreeRenderer",
+      "lines": 30,
+      "complexity": 15
+    },
+    {
+      "file": "src/commands/AddToCommand.ts",
+      "category": "kernel",
+      "responsibility": "AddToCommand",
+      "lines": 13,
+      "complexity": 3
+    },
+    {
+      "file": "src/commands/CommandHistory.ts",
+      "category": "kernel",
+      "responsibility": "CommandHistory",
+      "lines": 41,
+      "complexity": 9
+    },
+    {
+      "file": "src/commands/CreateCommand.ts",
+      "category": "kernel",
+      "responsibility": "CreateCommand",
+      "lines": 12,
+      "complexity": 4
+    },
+    {
+      "file": "src/commands/DeleteCommand.ts",
+      "category": "kernel",
+      "responsibility": "DeleteCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/EditCommand.ts",
+      "category": "kernel",
+      "responsibility": "EditCommand",
+      "lines": 28,
+      "complexity": 6
+    },
+    {
+      "file": "src/commands/GroupCommand.ts",
+      "category": "kernel",
+      "responsibility": "GroupCommand",
+      "lines": 26,
+      "complexity": 11
+    },
+    {
+      "file": "src/commands/MoveCommand.ts",
+      "category": "kernel",
+      "responsibility": "MoveCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/ReorderCommand.ts",
+      "category": "kernel",
+      "responsibility": "ReorderCommand",
+      "lines": 12,
+      "complexity": 4
+    },
+    {
+      "file": "src/commands/ScaleCommand.ts",
+      "category": "kernel",
+      "responsibility": "ScaleCommand",
+      "lines": 11,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/SetCommand.ts",
+      "category": "kernel",
+      "responsibility": "SetCommand",
+      "lines": 12,
+      "complexity": 2
+    },
+    {
+      "file": "src/commands/UngroupCommand.ts",
+      "category": "kernel",
+      "responsibility": "UngroupCommand",
+      "lines": 24,
+      "complexity": 10
+    },
+    {
+      "file": "src/domain/Circle.ts",
+      "category": "kernel",
+      "responsibility": "Circle",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/Ellipse.ts",
+      "category": "kernel",
+      "responsibility": "Ellipse",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/GeometricShape.ts",
+      "category": "kernel",
+      "responsibility": "GeometricShape",
+      "lines": 55,
+      "complexity": 18
+    },
+    {
+      "file": "src/domain/Group.ts",
+      "category": "kernel",
+      "responsibility": "Group",
+      "lines": 52,
+      "complexity": 21
+    },
+    {
+      "file": "src/domain/Line.ts",
+      "category": "kernel",
+      "responsibility": "Line",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/Numbers.ts",
+      "category": "kernel",
+      "responsibility": "Numbers",
+      "lines": 23,
+      "complexity": 9
+    },
+    {
+      "file": "src/domain/Rect.ts",
+      "category": "kernel",
+      "responsibility": "Rect",
+      "lines": 14,
+      "complexity": 3
+    },
+    {
+      "file": "src/domain/Shape.ts",
+      "category": "kernel",
+      "responsibility": "Shape",
+      "lines": 56,
+      "complexity": 21
+    },
+    {
+      "file": "src/domain/ShapeDefinition.ts",
+      "category": "kernel",
+      "responsibility": "ShapeDefinition",
+      "lines": 34,
+      "complexity": 18
+    },
+    {
+      "file": "src/domain/ShapeFactory.ts",
+      "category": "kernel",
+      "responsibility": "ShapeFactory",
+      "lines": 20,
+      "complexity": 8
+    },
+    {
+      "file": "src/domain/SvgDocument.ts",
+      "category": "kernel",
+      "responsibility": "SvgDocument",
+      "lines": 57,
+      "complexity": 20
+    },
+    {
+      "file": "src/domain/Text.ts",
+      "category": "kernel",
+      "responsibility": "Text",
+      "lines": 23,
+      "complexity": 6
+    },
+    {
+      "file": "src/domain/XmlValue.ts",
+      "category": "kernel",
+      "responsibility": "XmlValue",
+      "lines": 7,
+      "complexity": 2
+    },
+    {
+      "file": "src/extensions/AttributeHandler.ts",
+      "category": "kernel",
+      "responsibility": "AttributeHandler",
+      "lines": 7,
+      "complexity": 0
+    },
+    {
+      "file": "src/extensions/Command.ts",
+      "category": "kernel",
+      "responsibility": "Command",
+      "lines": 3,
+      "complexity": 0
+    },
+    {
+      "file": "src/extensions/ExtensionRegistry.ts",
+      "category": "kernel",
+      "responsibility": "ExtensionRegistry",
+      "lines": 51,
+      "complexity": 27
+    },
+    {
+      "file": "src/extensions/PluginContext.ts",
+      "category": "kernel",
+      "responsibility": "PluginContext",
+      "lines": 16,
+      "complexity": 0
+    },
+    {
+      "file": "src/extensions/ShapeProvider.ts",
+      "category": "kernel",
+      "responsibility": "ShapeProvider",
+      "lines": 7,
+      "complexity": 0
+    },
+    {
+      "file": "src/extensions/TreeDecorator.ts",
+      "category": "kernel",
+      "responsibility": "TreeDecorator",
+      "lines": 6,
+      "complexity": 0
+    },
+    {
+      "file": "src/host/Bootstrap.ts",
+      "category": "assembly",
+      "responsibility": "Bootstrap",
+      "lines": 18,
+      "complexity": 4
+    },
+    {
+      "file": "src/host/CodeAssembly.ts",
+      "category": "assembly",
+      "responsibility": "CodeAssembly",
+      "lines": 4,
+      "complexity": 1
+    },
+    {
+      "file": "src/host/Defaults.ts",
+      "category": "assembly",
+      "responsibility": "Defaults",
+      "lines": 17,
+      "complexity": 4
+    },
+    {
+      "file": "src/host/PluginInstaller.ts",
+      "category": "assembly",
+      "responsibility": "PluginInstaller",
+      "lines": 22,
+      "complexity": 11
+    },
+    {
+      "file": "src/host/PluginLoader.ts",
+      "category": "assembly",
+      "responsibility": "PluginLoader",
+      "lines": 37,
+      "complexity": 24
+    },
+    {
+      "file": "src/infrastructure/NodeDirectoryReader.ts",
+      "category": "kernel",
+      "responsibility": "NodeDirectoryReader",
+      "lines": 9,
+      "complexity": 6
+    },
+    {
+      "file": "src/infrastructure/NodeDocumentStore.ts",
+      "category": "kernel",
+      "responsibility": "NodeDocumentStore",
+      "lines": 27,
+      "complexity": 6
+    },
+    {
+      "file": "src/infrastructure/SvgCodec.ts",
+      "category": "kernel",
+      "responsibility": "SvgCodec",
+      "lines": 114,
+      "complexity": 64
+    },
+    {
+      "file": "src/main.ts",
+      "category": "assembly",
+      "responsibility": "main",
+      "lines": 5,
+      "complexity": 1
+    },
+    {
+      "file": "src/ports/DirectoryReader.ts",
+      "category": "kernel",
+      "responsibility": "DirectoryReader",
+      "lines": 2,
+      "complexity": 0
+    },
+    {
+      "file": "src/ports/DocumentStore.ts",
+      "category": "kernel",
+      "responsibility": "DocumentStore",
+      "lines": 6,
+      "complexity": 0
+    }
+  ]
+}
