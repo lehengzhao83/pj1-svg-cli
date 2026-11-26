@@ -1,0 +1,15 @@
+{
+  "name": "@svgframe/plugin-shape-box",
+  "type": "module",
+  "contributes": {
+    "shapes": [
+      "box"
+    ],
+    "attributes": [
+      "box-attributes"
+    ],
+    "decorators": [
+      "box-type-label"
+    ]
+  }
+}
