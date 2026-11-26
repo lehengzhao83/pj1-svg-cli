@@ -5,12 +5,16 @@ import ts from 'typescript';
 
 const root = resolve('src');
 const allowed: Readonly<Record<string, readonly string[]>> = {
-  domain: ['domain'],
-  commands: ['commands', 'domain'],
+  domain: ['domain', 'extensions'],
+  commands: ['commands', 'domain', 'extensions'],
   ports: ['ports', 'domain'],
   application: ['application', 'commands', 'domain', 'ports'],
   infrastructure: ['infrastructure', 'domain', 'ports'],
-  cli: ['cli', 'application', 'commands', 'domain'],
+  cli: ['cli', 'application', 'commands', 'domain', 'extensions'],
+  extensions: ['extensions', 'domain', 'application', 'cli'],
+  builtins: ['builtins', 'extensions', 'domain', 'cli', 'application', 'commands'],
+  host: ['host', 'builtins', 'extensions', 'domain', 'application', 'infrastructure', 'cli', 'plugins'],
+  plugins: ['plugins', 'extensions', 'domain', 'application', 'cli', 'ports'],
 };
 const files = readdirSync(root, { recursive: true }).filter(path => extname(path) === '.ts');
 let imports = 0;
@@ -37,7 +41,7 @@ for (const file of files) {
       const dependency = relative(root, resolve(dirname(path), target)).split(/[\\/]/u)[0]!;
       assert.ok(allowed[module]?.includes(dependency), `forbidden dependency: ${file} -> ${target}`);
     } else {
-      assert.ok(['cli', 'infrastructure'].includes(module), `external import in ${module}: ${target}`);
+      assert.ok(['cli', 'infrastructure', 'host'].includes(module), `external import in ${module}: ${target}`);
     }
   }
 }

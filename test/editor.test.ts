@@ -1,3 +1,4 @@
+import { Defaults } from '../src/host/Defaults.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Tokenizer } from '../src/cli/Tokenizer.js';

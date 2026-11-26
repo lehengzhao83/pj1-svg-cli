@@ -76,6 +76,11 @@ export class SvgCodec {
           throw new Error(`unexpected text in <${tag}>`);
         }
       }
+      const restored = this.factory.restore(shape, attrs['data-kind']);
+      if (restored !== shape) {
+        const index = parent.remove(shape);
+        parent.insert(restored,index);
+      }
     };
     for (const child of Array.from(root.childNodes)) {
       if (child.nodeType === 1) append(child as Element, document.root);

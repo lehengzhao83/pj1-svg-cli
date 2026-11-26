@@ -1,10 +1,11 @@
+import { Defaults } from '../src/host/Defaults.js';
 import { DocumentStore } from '../src/ports/DocumentStore.js';
 import { SvgDocument } from '../src/domain/SvgDocument.js';
 import { SvgCodec } from '../src/infrastructure/SvgCodec.js';
 
 export class MemoryDocumentStore implements DocumentStore {
   private readonly files = new Map<string, string>();
-  private readonly codec = new SvgCodec();
+  private readonly codec = Defaults.codec();
   seed(path: string, source: string): void { this.files.set(path, source); }
   read(path: string): { document: SvgDocument; warnings: readonly string[] } {
     const source = this.files.get(path);

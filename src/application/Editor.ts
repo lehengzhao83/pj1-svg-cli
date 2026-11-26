@@ -4,6 +4,11 @@ import { SvgDocument } from '../domain/SvgDocument.js';
 import { DocumentStore } from '../ports/DocumentStore.js';
 
 export class Editor {
+  private saved?: SvgDocument;
+  private exitRequested = false;
+  requestExit(): void { this.exitRequested = true; }
+  get shouldExit(): boolean { return this.exitRequested; }
+  baseline(): SvgDocument | undefined { return this.saved?.clone(); }
   private current?: SvgDocument;
   private path?: string;
   private readonly history = new CommandHistory();
@@ -13,12 +18,12 @@ export class Editor {
   snapshot(): SvgDocument { return this.document().clone(); }
   init(width = 800, height = 600): string {
     const next = new SvgDocument(width, height);
-    this.current = next; this.path = undefined; this.history.barrier();
+    this.current = next; this.saved = next.clone(); this.path = undefined; this.history.barrier();
     return `canvas ${width}x${height} created`;
   }
   read(path: string): string {
     const result = this.store.read(path);
-    this.current = result.document; this.path = path; this.history.barrier();
+    this.current = result.document; this.saved = result.document.clone(); this.path = path; this.history.barrier();
     return [...result.warnings, `read ${path} (${result.document.shapes.length} elements)`].join('\n');
   }
   save(path?: string): string {
@@ -26,7 +31,7 @@ export class Editor {
     const target = path ?? this.path;
     if (!target) throw new Error('no file path. use save <file.svg>');
     this.store.write(target, document);
-    this.path = target; this.history.barrier();
+    this.path = target; this.saved = document.clone(); this.history.barrier();
     return `saved to ${target} (${document.shapes.length} elements)`;
   }
   canvas(width?: number, height?: number): string {

@@ -1,6 +1,6 @@
-import { Editor } from './application/Editor.js';
-import { CommandRouter } from './cli/CommandRouter.js';
+import { Bootstrap } from './host/Bootstrap.js';
 import { Repl } from './cli/Repl.js';
-import { NodeDocumentStore } from './infrastructure/NodeDocumentStore.js';
+const host = await Bootstrap.create(process.argv.slice(2));
+for (const error of host.errors) console.log(error.replace(/[\r\n]+/gu,' '));
+await new Repl(host.router).start();
 
-await new Repl(new CommandRouter(new Editor(new NodeDocumentStore()))).start();

@@ -7,6 +7,7 @@ export class UngroupCommand extends EditCommand {
   protected override apply(document: SvgDocument): string {
     const group = document.require(this.id);
     if (!(group instanceof Group)) throw new Error(`not a container: ${this.id}`);
+    if (!group.canUngroup) throw new Error('cannot ungroup composite shape: '+this.id);
     const parent = group.parent!;
     if (parent === document.root) throw new Error(`cannot ungroup top-level container: ${this.id}`);
     const index = parent.remove(group);
@@ -14,7 +15,7 @@ export class UngroupCommand extends EditCommand {
     children.forEach((child, offset) => {
       // Materialize inherited group paint before removing its scope.
       for (const [key, value] of Object.entries(group.attributes())) {
-        if (key !== 'id' && child.attributes()[key] === undefined) child.set(key, value);
+        if (key !== 'id' && key !== 'data-kind' && child.attributes()[key] === undefined) child.set(key, value);
       }
       group.remove(child); parent.insert(child, index + offset);
     });

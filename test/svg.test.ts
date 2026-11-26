@@ -1,3 +1,4 @@
+import { Defaults } from '../src/host/Defaults.js';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,7 +20,7 @@ test('SVG round trip preserves all types, nesting, order, styles and escaped Uni
     'create text t 20 40 "中文 & <text> \\"quote\\" 😀" in nested',
     'set scene stroke-width 1.5', 'set nested fill blue',
   ].forEach(line => s.ok(line));
-  const codec = new SvgCodec();
+  const codec = Defaults.codec();
   const encoded = s.xml();
   const decoded = codec.decode(encoded);
   assert.deepEqual(decoded.warnings, []);
@@ -30,7 +31,7 @@ test('SVG round trip preserves all types, nesting, order, styles and escaped Uni
 });
 
 test('import reserves all explicit ids before assigning missing ids and emits exact warnings', () => {
-  const result = new SvgCodec().decode('<svg width="100px" height="200px"><rect/><g><circle/><rect id="rect1"/><rect/></g><circle id="circle1"/></svg>');
+  const result = Defaults.codec().decode('<svg width="100px" height="200px"><rect/><g><circle/><rect id="rect1"/><rect/></g><circle id="circle1"/></svg>');
   assert.deepEqual(result.warnings, [
     'warning: assigned id rect2 to unnamed <rect>',
     'warning: assigned id g1 to unnamed <g>',
@@ -42,7 +43,7 @@ test('import reserves all explicit ids before assigning missing ids and emits ex
 });
 
 test('SVG comments, CDATA, default dimensions and root paint survive supported round trip', () => {
-  const codec = new SvgCodec();
+  const codec = Defaults.codec();
   const result = codec.decode('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" fill="red"><!-- comment --><text id="t"><![CDATA[<hello>&中文]]></text></svg>');
   assert.equal(result.document.width, 800); assert.equal(result.document.height, 600);
   assert.equal(result.document.require('t').text, '<hello>&中文');
@@ -80,15 +81,15 @@ test('filesystem adapter handles spaces/Unicode, overwrite, default read path an
   const folder = mkdtempSync(join(tmpdir(), 'svg-cli-'));
   try {
     const path = join(folder, '图形 with spaces.svg');
-    const editor = new Editor(new NodeDocumentStore());
-    const cli = new CommandRouter(editor);
+    const editor = new Editor(Defaults.store());
+    const cli = Defaults.router(editor);
     assert.equal(cli.run(`read "${path}"`), `error: cannot read file: ${path}`);
     cli.run('init 100 200'); cli.run('create text t 10 20 "中文 & SVG"');
     assert.match(cli.run(`save "${path}"`), /^saved to /);
     assert.match(readFileSync(path, 'utf8'), /中文 &amp; SVG/);
     assert.match(cli.run(`read "${path}"`), /^read /);
     cli.run('move t 1 2'); assert.match(cli.run('save'), /^saved to /);
-    assert.equal(new NodeDocumentStore().read(path).document.require('t').geometry().x, '11');
+    assert.equal(Defaults.store().read(path).document.require('t').geometry().x, '11');
     assert.equal(cli.run(`save "${join(folder, 'absent', 'x.svg')}"`), `error: cannot write file: ${join(folder, 'absent', 'x.svg')}`);
     assert.equal(cli.run(`save "${folder}"`), `error: cannot write file: ${folder}`);
     assert.deepEqual(readdirSync(folder), ['图形 with spaces.svg']);

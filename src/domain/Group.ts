@@ -15,7 +15,10 @@ export class Group extends Shape {
     shape.attach(this);
   }
 
+  get canUngroup(): boolean { return true; }
+  protected validateRemoval(_shape: Shape): void {}
   remove(shape: Shape): number {
+    this.validateRemoval(shape);
     const index = this.items.indexOf(shape);
     if (index < 0) throw new Error(`no such child: ${shape.id}`);
     this.items.splice(index, 1);
