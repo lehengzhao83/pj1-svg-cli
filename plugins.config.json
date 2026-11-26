@@ -8,6 +8,9 @@
     },
     {
       "module": "./src/plugins/box/index.ts"
+    },
+    {
+      "module": "./src/plugins/tree-star/index.ts"
     }
   ]
 }
