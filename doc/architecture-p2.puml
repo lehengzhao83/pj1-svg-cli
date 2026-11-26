@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam componentStyle rectangle
+title Phase 2 - registered extension architecture
+component "Host / CodeAssembly / PluginLoader" as Host
+component "PluginInstaller (stage / validate / commit)" as Install
+component "Built-in providers / commands" as Builtins
+component "Stats / Dir / Box / Star plugins" as Plugins
+component "CLI / Editor / History / SVG codec" as Core
+interface "ShapeProvider / Command\nTreeDecorator / AttributeHandler" as Contracts
+interface DirectoryReader
+component NodeDirectoryReader
+component "Shape / Group / Document" as Domain
+Host --> Install
+Host --> Builtins
+Host --> Plugins
+Host --> Core
+Install --> Contracts
+Plugins --> Contracts
+Builtins --> Contracts
+Core --> Contracts
+Core --> Domain
+Plugins --> Domain
+Plugins --> DirectoryReader
+NodeDirectoryReader ..|> DirectoryReader
+Host --> NodeDirectoryReader
+@enduml
+

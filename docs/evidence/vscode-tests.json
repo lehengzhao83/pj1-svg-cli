@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": [
+    "native JSON Outline observed",
+    "SVG badge",
+    "non-SVG excluded",
+    "directory excluded",
+    "nested symbols",
+    "missing id",
+    "source line 3",
+    "edit refresh",
+    "incomplete XML",
+    "file unchanged"
+  ],
+  "sourceUnchanged": true
+}

@@ -1,0 +1,40 @@
+[DIR]  nested
+[FILE]  .hidden
+[FILE]  other.svg
+[FILE]  saved.svg
+canvas 800x600 created
+(total 0, containers 0)
+g#scene created
+g#n created in g#scene
+rect: 1  text: 1  (total 2, containers 2)
+g#n updated: label="Title v2"
+svg (800x600) *
+└── g#scene *
+    └── g#n (box) *
+        ├── rect#n-rect  x=0 y=0 w=100 h=60 fill=#4a90d9 *
+        └── text#n-label  (20,35) "Title v2" *
+saved to saved.svg (4 elements)
+g#n moved by (1,2)
+[DIR]  nested
+[FILE]  .hidden
+[FILE]  other.svg
+[FILE]  saved.svg
+undone: g#n moved by (1,2)
+svg (800x600)
+└── g#scene
+    └── g#n (box)
+        ├── rect#n-rect  x=0 y=0 w=100 h=60 fill=#4a90d9
+        └── text#n-label  (20,35) "Title v2"
+init [w] [h] | read <file.svg> | save [file.svg] | canvas [w h]
+create rect <id> <x> <y> <w> <h> [fill] [in <gid>]
+create circle <id> <cx> <cy> <r> [fill] [in <gid>]
+create ellipse <id> <cx> <cy> <rx> <ry> [fill] [in <gid>]
+create line <id> <x1> <y1> <x2> <y2> [stroke] [in <gid>]
+create text <id> <x> <y> "content" [in <gid>] | create g <id> [in <gid>]
+delete <id> | move <id> <dx> <dy> | scale <id> <factor>
+set <id> <attr> <value> (fill/stroke/stroke-width, own geometry; text: text)
+group <newGid> <id1> [id2 ...] | ungroup <gid> | addto <gid> <id>
+front <id> | back <id> | tree [id] | show <id> | undo | redo | help | quit
+Use double quotes for spaces; # at the start of a line is a comment.
+stats — count leaf types and containers
+dir — list the process working directory

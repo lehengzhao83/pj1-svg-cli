@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "A",
+    "commit": "7a979f08709ec806157889694500e92905d626a2",
+    "newDirectory": "src/plugins/box/",
+    "files": [
+      "src/host/CodeAssembly.ts",
+      "src/plugins/box/Box.ts",
+      "src/plugins/box/BoxAttributes.ts",
+      "src/plugins/box/BoxPlugin.ts",
+      "src/plugins/box/BoxProvider.ts",
+      "src/plugins/box/BoxTypeLabel.ts",
+      "src/plugins/box/index.ts",
+      "src/plugins/box/package.json",
+      "test/box.test.ts"
+    ],
+    "kernelAndExistingPluginDiffEmpty": true
+  },
+  {
+    "mode": "B",
+    "commit": "a44e108346844a6426d1338ba839ab736ffd3ca7",
+    "newDirectory": "src/plugins/box/",
+    "files": [
+      "plugins.config.json"
+    ],
+    "kernelAndExistingPluginDiffEmpty": true
+  },
+  {
+    "mode": "labels",
+    "commit": "a60f87e169209157b985b183597864318b884168",
+    "newDirectory": "src/plugins/tree-star/",
+    "files": [
+      "plugins.config.json",
+      "src/host/CodeAssembly.ts",
+      "src/plugins/tree-star/ModifiedStar.ts",
+      "src/plugins/tree-star/StarPlugin.ts",
+      "src/plugins/tree-star/index.ts",
+      "src/plugins/tree-star/package.json",
+      "test/star.test.ts"
+    ],
+    "kernelAndExistingPluginDiffEmpty": true
+  },
+  {
+    "mode": "commands",
+    "commit": "dbcea73b30864a19fcdb0ad8d6263155f83c9a3e",
+    "newDirectory": "src/plugins/",
+    "files": [
+      "docs/metrics/files.json",
+      "docs/metrics/summary.json",
+      "docs/metrics/vscode.json",
+      "src/host/CodeAssembly.ts",
+      "src/plugins/dir/DirCommand.ts",
+      "src/plugins/dir/index.ts",
+      "src/plugins/dir/package.json",
+      "src/plugins/stats/StatsCommand.ts",
+      "src/plugins/stats/index.ts",
+      "src/plugins/stats/package.json",
+      "test/plugins.test.ts"
+    ],
+    "kernelAndExistingPluginDiffEmpty": true
+  }
+]

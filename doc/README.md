@@ -1,213 +1,149 @@
-# PJ1 Phase 1：CLI SVG 编辑器
+# PJ1 Phase 2：插件实践与插件式重构
 
-作者：赵乐恒（24301010014）。本项目使用 TypeScript 与 Codex 协作实现，需求基准为工程根目录的 [phase_cli_1.md](../phase_cli_1.md)。开发和本地验收日期：2026-10-21（Asia/Shanghai）。
+作者：赵乐恒（24301010014）。需求见 [phase_cli_2.md](../phase_cli_2.md)。同一公开仓库：[pj1-svg-cli](https://github.com/lehengzhao83/pj1-svg-cli)。Phase 1 标签 `final` 保持原位，Phase 2 最终版本使用 `p2`。开发及验证日期：2026-11-26。
 
-## 运行与提交
+## 运行与交付
 
-需要 Node.js ≥22，推荐 24；依赖版本由 `package-lock.json` 锁定。
+需要 Node.js ≥22（验证使用 24）及 Git。安装：`npm ci`。
 
-```sh
-npm ci
-npm run cli
-```
-
-交互提示符为 `svg>`，输入 `help` 查看命令，`quit`/`exit` 或 EOF 退出。Windows 当前机器已准备 Node.js；新终端可使用 npm，也可执行 `powershell -ExecutionPolicy Bypass -File .\run.ps1`。启动脚本只为该子进程设置执行策略，不修改系统策略。
-
-```text
-init 800 600
-create g scene
-create rect r1 20 30 100 60 #4a90d9 in scene
-create text title 30 60 "你好 SVG" in scene
-move scene 10 20
-undo
-redo
-tree
-save demo.svg
-quit
-```
-
-编译后无需 TypeScript 运行器即可运行 `node dist/main.js`。脚本回放（Windows cmd）：`node dist/main.js < examples/flowchart.txt`；Linux/macOS 可使用相同重定向。批处理模式省略提示符及欢迎语，方便检查输出。`examples/flowchart.svg` 是实际回放生成的文件，可拖入浏览器预览。`examples/other.svg` 用于验证缺失 id 自动补全。
-
-远程仓库：[lehengzhao83/pj1-svg-cli](https://github.com/lehengzhao83/pj1-svg-cli)，默认私有；评阅者需要由仓库所有者提供访问权限。提交历史按工程骨架、领域模型、命令/IO、测试、文档推进，最终版本使用附注标签 `final`。作业材料未提供截止时间，不能据此断言提交是否早于课程截止时间。
-
-## 架构方案
-
-### 模块划分与职责
-
-| 模块 | 核心类 | 职责 |
-|---|---|---|
-| `src/domain/` | `Shape`、`GeometricShape`、`Rect`、`Circle`、`Ellipse`、`Line`、`Text`、`Group`、`SvgDocument` | 封装几何、属性白名单、树结构、唯一 id 以及克隆，不读写文件 |
-| `src/domain/` 的创建边界 | `ShapeFactory`、`ShapeDefinition` | 集中定义六种内置类型及 CLI/XML 共用的构造参数 schema |
-| `src/commands/` | `EditCommand`、九个具体编辑命令类、`CommandHistory` | 执行编辑、事务提交、记录前后备忘录、管理 undo/redo 和 IO 屏障 |
-| `src/application/` | `Editor` | 保存当前文档与文件路径，编排文档操作和命令执行 |
-| `src/ports/` | `DocumentStore` 接口 | 定义读写当前领域文档的抽象协议 |
-| `src/infrastructure/` | `SvgCodec`、`NodeDocumentStore` | XML 导入导出、UTF-8 文件 IO、临时文件写入与原子替换 |
-| `src/cli/` | `Tokenizer`、`Token`、`CommandRouter`、`TreeRenderer`、`Repl` | 参数切分、命令分派、统一错误、树与详情展示、命令行交互 |
-| `src/main.ts` | 组合根 | 实例化并连接 CLI、应用与文件适配器 |
-| `test/`、`scripts/`、`examples/` | 场景测试、架构检查、回放样例 | 验证行为和架构约束，提供可重复验收输入 |
-
-PlantUML 组件图源码见 [architecture.puml](architecture.puml)；箭头表示依赖，虚线表示接口实现：
-
-![架构组件图](architecture.svg)
-
-```plantuml
-@startuml
-skinparam componentStyle rectangle
-[main] --> [cli]
-[main] --> [application]
-[main] --> [infrastructure]
-[cli] --> [application]
-[cli] --> [commands]
-[cli] --> [domain]
-[application] --> [commands]
-[application] --> [domain]
-[application] --> [ports]
-[commands] --> [domain]
-[ports] --> [domain]
-[infrastructure] --> [ports]
-[infrastructure] --> [domain]
-@enduml
-```
-
-### 设计模式及落地
-
-**Command（必选）**：`EditCommand` 定义 `execute/undo/redo` 和受保护的 `apply`。`CreateCommand`、`DeleteCommand`、`MoveCommand`、`ScaleCommand`、`SetCommand`、`GroupCommand`、`UngroupCommand`、`AddToCommand`、`ReorderCommand` 实现具体编辑；front/back 共用 `ReorderCommand` 的方向参数。一条命令无论修改多少子孙，只入历史一次。
-
-**Memento**：每个命令持有成功执行前后的文档快照；undo/redo 克隆快照，完整恢复父节点、子节点顺序、属性和文本。执行时先在工作副本调用 `apply`，成功后才发布新文档并更新历史。因此容器变换中后一个子节点数值溢出时，也不会留下前几个子节点已变化的半成品。失败命令保留原 undo/redo 栈；新编辑成功才清空 redo。
-
-**Composite**：`Group` 和所有叶子都继承 `Shape`。move/scale/set/delete 通过同一对象接口执行。`Group` 的 move/scale 调用子节点的多态方法；CLI 不遍历标签判断图形类型。父指针、孩子集合和几何数值封装在类中；`children` 返回数组副本，`Editor.snapshot()` 返回文档副本，减少绕过命令修改当前文档的路径。
-
-**Factory + schema**：`ShapeFactory` 集中维护类型 → `ShapeDefinition` 的映射。`ShapeDefinition` 共享 CLI 参数解析与 SVG 导入的构造规则；各图形子类负责几何语义及摘要，序列化使用 `attributes/text/children` 多态接口。
-
-**依赖倒置 / Adapter**：`Editor` 依赖 `DocumentStore` 接口，实际磁盘和 XML 由 `NodeDocumentStore`/`SvgCodec` 适配。测试中的 `MemoryDocumentStore` 替代磁盘，验证失败 IO 与路径关联。
-
-本阶段保留的两处按名字分派、也是未来待重构点：
-
-1. `CommandRouter.handlers`：命令名 → 处理器。目前集中注册，Phase 2 可引入命令提供者接口。
-2. `ShapeFactory.definitions`：类型名 → 图形构造 schema。目前内置六类型，未来改为 ShapeProvider 注册。
-
-属性白名单检查属于对象内部校验；容器判断使用 `instanceof Group`，没有散布 `switch(tag)`。
-
-### 依赖方向规则
-
-| 模块 | 允许依赖的本地模块 | 理由 |
-|---|---|---|
-| domain | domain | 领域规则独立于输入输出和命令界面 |
-| commands | commands、domain | 命令只编辑领域对象，无文件操作 |
-| ports | ports、domain | 端口使用领域文档表达输入输出 |
-| application | application、commands、domain、ports | 编排业务，通过端口隔离实际 IO |
-| infrastructure | infrastructure、domain、ports | 适配外部技术，实现向内的端口 |
-| cli | cli、application、commands、domain | 解析命令并构造用例，展示领域快照 |
-| main.ts | 所有模块 | 仅组合根负责连接具体实现 |
-
-Node 内置模块或第三方运行时库只允许出现在 CLI 与 infrastructure；domain/commands/application/ports 不导入它们。测试和开发脚本不属于产品模块边界。
-
-### 变化点假设与取舍
-
-| 变化点 | 本阶段留下的接口 / 决定 |
+| 入口 | 用途 |
 |---|---|
-| 增加图形类型、box 插件 | 保留 Shape 抽象、图形 schema 和集中工厂；本阶段不实现插件加载、box 内部部件所有权或便利属性 |
-| 增加编辑命令 | 派生 EditCommand 并集中注册；历史无需改动 |
-| GUI、agent 等新交互通道 | 复用 Editor 和具体命令，不耦合 REPL |
-| 新的存储介质 / 格式 | 实现 DocumentStore；SvgCodec 与磁盘适配分离 |
-| SVG 全格式兼容 | 当前明确限制为作业规定的基础子集；不静默丢弃未知特性，错误提示后保持原文档 |
-| 大文件与大量历史 | 快照方案实现清晰但每次编辑时间/空间为 O(N)，H 条历史约 O(HN)；后续可改用增量备忘录或持久化树，不提前引入复杂优化 |
-| 频繁按 id 查找 | 当前先序遍历 O(N)；若规模增大可在 SvgDocument 内部加入索引，不泄漏到调用方 |
+| `npm run cli` | 方式 A，组合根装配 stats、dir、box、star |
+| `npm run cli -- --config plugins.config.json` | 方式 B，从配置装配同样的插件 |
+| `npm run cli -- --no-plugins` | 仅内置能力，回归 Phase 1 |
+| `npm run build` | 输出 dist；`node dist/main.js` 可直接运行 |
+| `node dist/main.js --config dist/plugins.config.json` | 编译后的配置装配 |
+| `npm run check` | 编译、行为测试、架构检查、双装配/基线对比、扩展构建 |
+| `npm run test:vscode` | 本机真实 VSCode 扩展宿主测试和截图（需 VSCode） |
+| `npm run metrics -- p2` | 从 git 的 final/p2 生成指标；打标签前参数用 HEAD |
 
-## 过程记录（与 AI 协作）
+VSCode 启动脚本默认使用已准备的隔离便携版本。其他机器设置环境变量 `PJ1_VSCODE_PATH` 为 Code.exe 的完整路径后运行；此取证脚本以 Windows 本机为目标，不作为 Linux CI 的必需步骤。所有 CLI 自动化及扩展纯解析测试都在通用检查中运行。
 
-以下记录本次实际协作中的决策和验证，不把 AI 自查写成人工做过的评审。
+源码会话在 [transcript/](transcript/)；实际输出和取证位于 [../docs/evidence/](../docs/evidence/)。示例流程图仍见 examples。Phase 1 文档归档为 [phase1.md](phase1.md)。
 
-| 阶段 | 输入 / 发现 | 处理与证据 |
-|---|---|---|
-| 需求澄清 | 用户概要只列功能；本地材料另外强制 TypeScript/OOP、一类一文件，并规定根级 g 不能 ungroup | 先读完整材料，将这些限制写入初始架构提交；未使用机器上已有的 Java/Python 代替 TypeScript |
-| 环境准备 | 本机缺少 node/npm，工作目录只有需求文件 | 下载 Node.js 并验证官方 SHA-256，安装锁定依赖；Git 从架构骨架开始逐步提交 |
-| 事务方案 | 容器变换可能在前几个子节点成功后因后续数值溢出失败；只先校验命令参数无法覆盖此情况 | 使用工作副本执行 + 成功后提交；加入 `scale g 2` 中 `1e308` 溢出测试，核对完整 XML 和历史未改变 |
-| 导入 id 分配 | 遇到缺 id 的 rect 时立即分配 rect1，可能与文件后面显式的 rect1 冲突 | 导入先扫描并保留所有显式 id，再从未占用序号中补齐；测试确认分配 rect2/rect3，且重复显式 id 直接失败 |
-| 命令解析 | `#ffffff` 是颜色，不能把任意 # 当行内注释；文本可能恰好是 "in" 或空串 | 仅整行以 # 开头时忽略；Token 保留引号标记，只识别未加引号的尾部 in 子句；覆盖空文本、路径、转义引号 |
-| 容器语义 | 分组参数顺序与 SVG 绘制顺序可能不同，跨父节点也需要确定结果；解组会丢失原组的继承颜色 | 用文档先序保留成员顺序，并在首个成员原位置插入组；解组把组的公共绘制属性补到未显式设置的孩子上，覆盖精确 undo 与继承测试 |
-| 文件错误与历史 | read/save 失败时不能清空历史或改变关联路径 | IO 成功后才赋值路径和设屏障，测试失败 read/save 之后 undo/redo 仍有效 |
-| XML 解析器复查 | 额外探测发现 xmldom 0.8 会接受根元素前后的裸文本，部分文本甚至被静默忽略 | 显式检查根前内容和文档层文本，新增 4 项回归测试；独立提交修复，不把第三方库解析成功等同于输入合法 |
-| Unicode 验证 | 初次 Windows PowerShell 管道回放中文显示问号，不能据此认定应用正确或错误 | 改用 UTF-8 文件重定向和 Node 子进程输入；核验输出文件、XML 实体转义和中文读回 |
-| 仓库交付 | 用户提供账号并授权创建任意命名仓库；CLI 首次登录发生连接超时 | 排查发现 CLI 未沿用系统代理，设置当前进程代理后完成设备授权；不将凭据写进仓库 |
-| 最终验收 | 不能只看正常路径演示 | 运行严格编译、77 项行为测试、架构检查、覆盖率、实际命令脚本及文件读回；记录结果和边界 |
+## 第一部分：VSCode 扩展
 
-### 方案修订记录
+### 启动和观察
 
-| 项目 | 初始方案 → 最终实现 | 原因 |
-|---|---|---|
-| CLI 依赖规则 | 初稿概述提到 CLI 可接触 ports；最终收紧为 cli/application/commands/domain | 端口由 Editor 使用，CLI 无需接触文件协议 |
-| 领域构造与校验 | 新增 ShapeDefinition、Numbers、XmlValue | 共用参数 schema，集中有限数值与 XML 字符合法性规则，避免重复逻辑 |
-| 显示类 | 明确独立 TreeRenderer | 避免让 Editor 同时承担格式化职责 |
-| 分组与导入边界 | 初稿未定义跨父节点插入位置和外部 SVG 的兼容范围；最终明确如下文 | 需求存在留白，选择可测试且不静默损坏数据的行为 |
-| 用户运行入口 | 新增 Windows run.ps1 | 支持当前机器已准备的便携 Node 及普通 PATH 中的 Node |
+先运行 `npm run build:extension`，再在项目根目录启动：
+`code --new-window --extensionDevelopmentPath="<项目绝对路径>/vscode-extension" "<项目绝对路径>/vscode-extension/examples"`。
+打开 example.svg，在 Explorer 查看右侧标记，在原生 Outline 展开 flow、点击 rect#start，编辑源码后观察刷新。若 VSCode 默认打开图片预览，请右键文件选择 Open With → Text Editor，或在工作区设置 editorAssociations 为 `{"*.svg":"default"}`。扩展不擅自修改用户的编辑器关联。也可将 vscode-extension 目录作为扩展开发目录打开，用 VSCode Extension Development Host 调试。
 
-## 一致性自查
+真实宿主测试先打开 JSON 文本，调用 VSCode 原生符号提供机制观察嵌套大纲，然后切换 SVG。测试与截图脚本为 scripts/test-vscode.mjs、vscode-extension/src/integration.ts。源码示例保留一个无 id 的 text，另有 notes.txt 和名为 folder.svg 的目录用于排除验证。
 
-### 模块划分
+![SVG 标记和普通文件/目录对照](../docs/evidence/vscode-badge.png)
 
-实际 `src/` 包含初始计划的六个模块及组合根，没有新增越层业务目录。新增的 schema、数值、XML 校验和显示类均留在对应职责模块；细化内容已记入修订表。每个产品类独占同名 `.ts` 文件，接口 `DocumentStore.ts` 单独保存；主入口只负责组装。
+![原生 Outline 与定位](../docs/evidence/vscode-outline.png)
 
-### 依赖方向
+验证记录见 [vscode-tests.json](../docs/evidence/vscode-tests.json)。截图来自实际扩展宿主；没有使用作业提供的参考截图作为实现证据。
 
-`npm run check:architecture` 使用 TypeScript AST 读取产品源码导入，逐项核对上表；同时验证类名/文件名一致、一文件一类、无 switch 分派。实际检查 34 个源文件、88 条 import，未发现越层依赖。它检查静态 import，不宣称能证明所有运行时行为。
+### 分工、注册与调用
 
-抽样核对：
+VSCode 拥有 Explorer、文件事件、编辑器、原生 Outline、文档版本和导航行为。扩展 activate 创建两个提供者，把 registerFileDecorationProvider 和 registerDocumentSymbolProvider 返回的 Disposable 加入 context.subscriptions。界面需要标记或大纲时由 VSCode 回调提供者，扩展返回元数据；编辑后 VSCode 重新请求文档符号，卸载时宿主释放注册。
 
-- `domain/Rect.ts` 只导入 `GeometricShape`，不接触命令、应用或 IO。
-- `commands/GroupCommand.ts` 只导入领域模型及 `EditCommand`。
-- `application/Editor.ts` 导入 `DocumentStore` 抽象，没有导入 `NodeDocumentStore`。
-- `infrastructure/NodeDocumentStore.ts` 实现端口，文件系统依赖局限在适配器。
-- `cli/CommandRouter.ts` 构造具体命令，调用 Editor，未直接操作当前文档或磁盘。
+SvgFileDecorationProvider 先检查 .svg 后缀，再经 workspace.fs.stat 确认普通文件，返回 badge `[]`。目录、符号链接和非 SVG 文件不装饰；不写文件，也不重命名。SvgOutlineProvider 将 OutlineParser 的树适配成 DocumentSymbol；range 覆盖整个元素，selectionRange 覆盖起始标签名，点击时定位源码。XML 不完整、标签不配对等错误返回空数组。
 
-### 规范留白与明确边界
+接口依据：[VSCode 官方 API](https://code.visualstudio.com/api/references/vscode-api)、[程序化语言功能](https://code.visualstudio.com/api/language-extensions/programmatic-language-features)。
 
-- `group` 成员按原文档先序排列，新组插入首个成员原父节点的原位置。跨父节点允许收编；同时选择祖先和后代直接报错。
-- `front` 把节点放到同级列表末尾（后绘制、视觉最上），`back` 放到列表开头；不会跨父节点重排。
-- `ungroup` 只允许非根级普通 g；空 g 可解散。公共绘制属性在解组时保留可继承效果。addto/group 移动归属后遵循新的父级样式继承。
-- scale 围绕 SVG 原点按比例改变所有规定的几何属性，包括位置；不缩放 stroke-width，text 只改 x/y，不额外引入 font-size。
-- init 可只提供宽度，未给出的高度为 600；canvas 修改必须同时给宽高。成功 save 的路径成为后续无参 save 的路径；init 清除路径。
-- IO 历史屏障同时清空旧历史；下一次成功编辑重新允许撤销。canvas 查询及显示命令不设屏障。
-- undo/redo 的反馈采用 `undone:` / `redone:` 加原操作摘要，几何状态可用 tree/show 查询；不逐字复制示例 transcript 的反馈文案。
-- 外部 SVG 兼容范围：六种内置类型及作业的几何/公共属性，纯文本/CDATA、注释、可选 SVG 命名空间、px 画布尺寸和 `0 0 width height` 的 viewBox。缺失几何属性默认 0，缺失画布尺寸默认 800×600。
-- 未实现任意 transform、path/polygon、tspan、CSS style、font-size/text-anchor、非标准 viewBox、DOCTYPE/自定义实体、外部命名空间等完整 SVG 功能；遇到未知类型或属性明确失败，保留原文档。根元素支持画布属性、version 和公共绘制属性；不支持根 id。注释/格式化空白不作为领域内容保存。SVG 子集是本阶段兼容性限制，不宣称可无损编辑所有外部 SVG。
-- box 不属于 Phase 1，`create box` 按要求报 unknown shape type；没有实现 box 专属的复合图形解组错误分支。
+### Decorator、Adapter 与复用评估
 
-## 功能完整性与质量保证手段
+文件装饰在效果上属于为既有对象附加显示信息，但不是经典 GoF Decorator 对象包裹链：提供者并不实现和文件相同的接口，也不持有文件组件并转发其读写。这里是宿主查询提供者、再组合界面元数据。CLI TreeDecorator 则顺序组合标签，仍是元数据管线，而非递归包装组件。
 
-### 功能验收表
+SvgOutlineProvider 是 Adapter：源接口是 OutlineParser 的树和字符偏移，目标接口是 VSCode DocumentSymbol，适配器利用 document.positionAt 转换为 Range。目录访问的 Adapter 见后文。
 
-| 需求 | 实现位置 | 主要验证 |
-|---|---|---|
-| init/read/save/canvas | Editor、NodeDocumentStore、SvgCodec | 默认尺寸、路径记忆、真实文件覆盖、失败写入临时文件清理 |
-| 六类型 create 与 in | ShapeFactory、CreateCommand | 所有类型、默认绘制属性省略、空容器、合法/非法父节点 |
-| 唯一 id 与导入自动补齐 | SvgDocument、SvgCodec | 大小写、重复显式 id、未来 id 预留、准确 warning |
-| move/scale | GeometricShape、Group、具体命令 | 各类型几何结果、负坐标、浮点、递归、数值溢出回滚 |
-| set 白名单 | Shape、GeometricShape、Text | 所有几何字段、公共绘制、文本、非法属性、负尺寸 |
-| group/ungroup/addto | 对应 Command | 跨父节点、成员顺序、祖先后代冲突、顶层限制、空组、继承 |
-| delete/front/back | DeleteCommand、ReorderCommand | 子树删除恢复、父节点与原 z-order 精确恢复 |
-| tree/show/help | TreeRenderer、CommandRouter | 内联几何、子树、父节点信息、全部语法 |
-| undo/redo | EditCommand、CommandHistory | 一命令一单元、新编辑清 redo、显示不影响历史、IO 屏障 |
-| REPL 与错误约定 | Tokenizer、CommandRouter、Repl | 注释、颜色、带空格与中文参数、未知命令、统一 error、一行错误、退出与 EOF |
-| SVG 序列化与读回 | SvgCodec | 全类型嵌套 round-trip、根样式、实体转义、中文、畸形 XML、未知属性 |
+Phase 1 的几何模型会为缺 id 的节点分配 id，且只接受六种图形与限定属性，缺少源码位置；直接复用会改变“无 id”显示并拒绝合法但不在 CLI 子集内的 SVG。故大纲使用独立的 saxes 解析器保留源位置，不复用 CLI 的严格图形解码。遍历思想、Composite 层级和错误原子性可复用；领域图形对象不强行跨进编辑器语法树。扩展 out 构建产物不计入 CLI 指标。
 
-### 实际执行的检查
+## 第二部分：框架架构
 
-```sh
-npm run check
-# tsc 严格编译 → 77 项测试 → 架构约束检查
+### 重构前后
 
-node --experimental-test-coverage --import tsx --test test/*.test.ts
-npm audit --omit=dev
-git diff --check
-```
+Phase 1 架构：[architecture.puml](architecture.puml) / [组件图](architecture.svg)。
 
-在 Windows / Node.js 24.22.1 上，77/77 测试通过，无跳过和失败；严格编译及架构检查通过。Node 内置覆盖率报告：产品代码行覆盖率 98.76%，分支覆盖率 96.46%，函数覆盖率 97.83%。覆盖率包含 TypeScript source map 统计，反映触达范围，不能证明语义绝无缺陷。生产依赖审计报告 0 个已知漏洞。
+![Phase 1](architecture.svg)
 
-测试使用 Node 自带 test/assert，不引入大型测试框架。正常场景验证几何、层级及精确 SVG；失败场景对比整个序列化文档，并在失败后验证原来的 undo/redo；文件适配器测试真实磁盘、含空格/中文路径和写入失败；子进程测试真实 stdin/stdout 与退出行为。
+![Phase 2](architecture-p2.svg)
 
-此外，实际回放 `examples/flowchart.txt`，核对生成 SVG 含 8 个元素及完整中文，保存后可再次 read。`examples/other.svg` 对应材料导入案例。GitHub Actions 配置在 Windows 与 Ubuntu 上运行相同检查；远程 CI 状态应以 Actions 页面为准，不能用本地通过代替未完成的远程运行。
+Phase 2 源码：[architecture-p2.puml](architecture-p2.puml)。内核依赖扩展契约，具体插件向内依赖公共领域抽象；host 是唯一组装位置。src/builtins 是可注册的六种图形与既有命令实现，src/plugins 下各目录是独立插件包。src/extensions 是扩展契约及注册机制；src/host 是加载、校验及装配；CLI、应用、历史、领域及 IO 仍按职责分离。
 
-### 尚存限制
+内核不导入 host、builtins 或任何具体可选插件。插件不导入宿主、不导入其他插件包，不直接使用内置命令表。Node 文件系统只出现在适配器和加载侧。scripts/check-architecture.ts 检查方向、一类一文件及无 switch 分派。插件目录的 index.ts 只重新导出同名类文件，不放类实现。
 
-全量快照和线性查找适合课程规模，未做超大文档性能承诺；导入范围限于上述 SVG 子集。终端色彩、交互式自动补全、插件系统和 GUI 均不属于本阶段。当前自动化覆盖批处理 REPL；人工终端的提示符分支也按代码核对，但覆盖率不是完整的跨终端交互证明。
+### 扩展点清单与契约
+
+| 接口（内核侧） | 调用位置 | 实现 | 无可选插件时 | 契约失败处理 |
+|---|---|---|---|---|
+| extensions/ShapeProvider.ts：create/import/restore | domain/ShapeFactory.create/import/restore；SvgCodec.decode 后序恢复 | builtins/BuiltinShapeProvider、box/BoxProvider | 六种内置类型正常；box 创建报 unknown shape type；读回 data-kind 降级为 g | 注册缺少方法拒绝；构造/恢复抛错使 create/read 整体失败 |
+| extensions/Command.ts：名称、help、execute | cli/CommandRouter.run，builtins/BuiltinCommands.help | BuiltinCommand、StatsCommand、DirCommand | 原有命令；stats/dir 报 unknown command，不显示插件 help | 同名拒绝；异常转单行 error；读命令不得调用编辑 API 改历史 |
+| extensions/TreeDecorator.ts：decorate | cli/TreeRenderer.tree → ExtensionRegistry.suffix | BoxTypeLabel、ModifiedStar | 空后缀，Phase 1 tree 逐字节不变 | 注册缺少方法拒绝；回调异常转 error，不提交文档修改 |
+| extensions/AttributeHandler.ts：handles/apply | commands/SetCommand.apply → ExtensionRegistry.set | BoxAttributes | 回退 Phase 1 白名单 | 多重命中拒绝；handles 用克隆查询；apply 抛错不回退，整条命令回滚 |
+
+注册还检查 name 和必要回调。同类名重复报 `error: duplicate registration: <category>/<name>`；无效对象报 invalid extension contract，由 installer 包装为激活失败。插件作为可信扩展遵守契约；这不是恶意 JavaScript 沙箱，不能阻止插件绕过 API 访问进程或改变自己的私有状态。
+
+### 两种装配与配置格式
+
+方式 A：src/host/CodeAssembly.ts 直接构造插件，调用 PluginInstaller.install，提供与 package.json 一致的 contributes。方式 B：PluginLoader 从配置目录解析模块，再实例化默认导出，读取相邻 package.json 的 contributes，调用同一 installer。没有具体包名映射表。
+
+配置根对象必须包含 plugins 数组；各项含非空 module，可含布尔 enabled 和 options。enabled:false 完全跳过。相对路径相对配置所在目录，绝对路径原样解析；包名按 createRequire 的模块规则解析。可使用入口文件，或含 package.json 的目录。TypeScript 源入口通过 tsx 启动；构建脚本复制清单并生成使用 .js 的 dist/plugins.config.json。
+
+options 不解释，原样作为 activate 的第二参数。装入次序为数组顺序。默认导出可为插件类（无参构造）或插件实例。contributes 的 shapes/commands/decorators/attributes 缺省为空，比较各类名称集合，顺序不影响清单相等性；执行及装饰次序仍按注册顺序。
+
+每个插件在独立暂存注册表激活。成功后比较清单，检查和已生效表的重复，再一次合并。失败丢弃暂存项，保留此前插件，继续后续项。模块不存在、无默认导出、清单不符和激活/求值失败分别使用要求中的四种 error。配置语法/结构失败输出 invalid plugin config，以默认内置能力启动。依赖模块缺失不会误报为顶层模块不存在。
+
+### 命令插件与目录 Adapter
+
+StatsCommand 遍历文档先序，叶子用 Map 按首次出现顺序计数；g 和 box 只增加容器数，box 的内部叶子继续计数。空文档输出 `(total 0, containers 0)`。统计没有编辑命令或 IO 屏障。
+
+DirCommand 是适配器客户端，ports/DirectoryReader 是目标接口（cwd/list），NodeDirectoryReader 是 Adapter，把 Node process.cwd/readdirSync 的结果转换为 DirectoryEntry。Node 文件系统是被适配者。宿主将同一目录服务注入插件上下文，因此 A/B 使用相同的接口、命令和适配器。独立测试可以传入不访问磁盘的替身。
+
+目录在前、普通文件随后，组内按 JS 字符串码元升序稳定排序；包含隐藏项。符号链接和其他特殊项以 [LINK] 排在最后，不遍历其目标。标记与名称之间是两个空格。空目录、读目录失败、参数错误均有明确输出。read/save 不改变 cwd；成功或失败的 dir 不改文档、基线或历史。
+
+## ADR
+
+### ADR-001：属性处理器采用显式对象、单命中与文档事务
+
+初始 shapeId-only 接口无法表达处理器的访问边界。改为 handles(Shape, attribute)、apply(Shape, attribute, value, SvgDocument)，仅使用公开对象接口。handles 接收克隆，必须纯查询。零命中回退原白名单；多于一个命中报 ambiguous attribute handler，拒绝执行，不选隐式优先级。
+
+SetCommand 沿用 EditCommand 的工作副本和前后快照，因此修改多个部件仍为一个 undo 单元。处理器部分修改后抛错时丢弃工作文档，不更新 undo/redo；不得转入默认 setter。测试覆盖失败、重入冲突及成功的 undo/redo。
+
+### ADR-002：box 子树与读回
+
+Box 继承 Group，必要部件为 id-rect（rect）与 id-label（text），默认文字偏移 (20,35)、矩形 fill=#4a90d9。创建通过上下文构造基本图形，SvgDocument.add 检查整棵新树 id，冲突无残留。可嵌套其他图形或 box。
+
+保存为普通 g + data-kind=box。读入先构造完整子树，再由已注册 provider.restore 后序恢复 Box。未装插件则保留普通 g 结构；缺部件或部件类型错误拒绝整个 read，重复 id 也拒绝。模板必需部件禁止任何会摘除它们的普通命令（删除、移动归属、分组，包括先摘后插的重排）。移动/缩放 box 本身以及修改部件属性不破坏结构。ungroup 对 box 始终报 cannot ungroup composite shape。
+
+### ADR-003：dirty 以内容为准、向祖先传播
+
+Editor 在 init/read/save 成功时保留基线。init 的空画布视为干净，新节点立即标星。ModifiedStar 实例把基线指纹和 id→子树指纹存在私有字段；不使用模块变量。比较属性、文本、子树与画布尺寸；后代变化、删除或顺序改变使祖先及根标星。undo 回到保存内容时星号消失，redo 后重新出现。失败 IO 不改变基线。
+
+装饰器按注册顺序拼接；默认 box-type-label 在 modified-star 之前，输出 `g#n (box) *`。二者互不导入；无标签时后缀为空。采用内容语义的代价是计算指纹需要遍历子树，课程规模下优先可解释性；大图可缓存版本。
+
+### ADR-004：暂存注册和激活后清单校验
+
+只有 activate 成功、清单集合一致且无重名才提交。两种装配不绕过该路径。加载器属于宿主；内核只认识扩展接口。默认保留内置能力，任何可选插件失败不使 REPL 退出。一个插件的副作用必须限定在其 API/实例内；框架能撤销注册和编辑文档，不能回滚插件自行发起的外部 IO。
+
+## AI 协作、迭代记录与一致性自查
+
+本次由用户要求继续 Phase 2，AI 根据本地完整要求推进。实际关键检查如下：
+
+1. 原工作路径不存在，找到桌面的 Phase 2 材料后从同一仓库 clone，不重建 Phase 1 历史或移动 final。
+2. 将原工厂与命令名表移到 builtins，补充公开注册契约。回归通过并不充分：新增 box 测试暴露 Router 仍走旧命令表，导致属性和标签未调用；独立提交修正为注册表分发，之后再次跑完整双装配测试。
+3. 发现把插件类直接放 index.ts 违反“一类一同名文件”，改为类文件 + 纯重新导出的入口，并用架构脚本核验。
+4. 针对只检查正常路径的不足，加入清单不符、激活部分注册后抛错、重复注册回滚、属性部分修改失败，以及目录访问替身/真实适配器测试。
+5. 本机 VSCode 安装版被版本更新互斥锁阻挡；不改动或终止现有更新，改用隔离便携版本取证。截图和 JSON 验证记录随源码提交。
+6. A/B 会话在固定临时目录执行，日志写到目录外；对比真实 final 的源码输出，避免把两份重构后的输出一致误当成兼容性证明。
+7. 指标由脚本读取 Git 历史产生，非手填；测试、VSCode 扩展和构建依赖不混入 CLI 增量。
+
+模块实际划分与上述方案一致；src/host 包含装配、加载及失败处理，插件目录各自独立；接口位于内核侧。审查命令：`npm run check:architecture`。抽样：SetCommand 仅引用扩展注册机制及领域；DirCommand 只引用目录接口；BoxPlugin 不导入宿主或内置命令；ModifiedStar 不导入 box；PluginLoader 不引用任何具体插件。
+
+OCP 提交差异证据见 [ocp-diffs.json](../docs/evidence/ocp-diffs.json)，由 scripts/verify-ocp.ts 读取真实提交，并先检查插件路径存在再断言内核/既有插件差异为空。包含 code-box、config-box、命令插件和标签的接入提交。代码 A 的改动局限于新插件和 CodeAssembly；配置 B 的已有运行源码差异为零。
+
+## 功能完整性与质量保证
+
+本地通过严格编译、92 项单元/集成行为测试、架构检查、三套 A/B 会话逐字节比较及 final 兼容性比较。检查命令为 `npm run check`。原 Phase 1 的行为断言未删改，只把测试装配改为显式注入内置实现。会话输出见 docs/evidence；VSCode 真实宿主测试另有 API 断言和截图记录。
+
+覆盖四扩展点的注册、调用和无可选扩展回退；box 正常/缺陷读回、部件冲突与结构保护；属性冲突及事务；标签保存/编辑/撤销状态机；dir 测试替身、临时磁盘、隐藏项、排序、失败以及未初始化场景。配置测试包括四类失败、重复注册、清单回滚和关闭插件。公开 CI 在 Windows/Ubuntu 上运行通用检查，状态以 Actions 为准。
+
+### 指标及局限
+
+指标在 [../docs/metrics/](../docs/metrics/)：files.json 提供历史文件清单、角色与行数，summary.json 给出内核/装配/插件三类总量和圈复杂度增量，vscode.json 单列扩展。生成器为 scripts/metrics.ts，读取 git show final 与指定 ref，按 TypeScript AST 统计函数基数及 if、循环、catch、case、三目、短路运算。该计数是一致的项目内比较口径，不等同于任意第三方工具的全部规则。
+
+CLI SVG 子集边界仍与 Phase 1 一致，仅新增 data-kind 恢复机制；不宣称全 SVG 兼容。历史仍采用全量快照，dirty 指纹也非大规模优化实现。插件为可信本地代码，注册事务不提供恶意代码隔离。图形扩展可调用公开构造服务；本阶段未提供 npm 包发布或第三方插件兼容认证。

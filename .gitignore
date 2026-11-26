@@ -8,3 +8,4 @@ coverage/
 vscode-extension/out/
 .vscode-test/
 artifacts/
+docs/evidence/capture.done
