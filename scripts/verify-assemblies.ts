@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync,execFileSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,writeFileSync,cpSync,mkdirSync,symlinkSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,cpSync,mkdirSync,symlinkSync,rmSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
@@ -20,6 +20,7 @@ try{
   const a=run(resolve('src/main.ts'),[],input);
   const b=run(resolve('src/main.ts'),['--config',resolve('plugins.config.json')],input);
   assert.equal(a,b,name+' differs between code and config');
+  if(existsSync('dist/main.js')) assert.equal(a,run(resolve('dist/main.js'),['--config',resolve('dist/plugins.config.json')],input),name+' compiled config differs');
   writeFileSync('docs/evidence/'+name+'-code.txt',a);
   writeFileSync('docs/evidence/'+name+'-config.txt',b);
  }

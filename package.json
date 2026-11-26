@@ -13,7 +13,7 @@
     "test": "tsx --test test/*.test.ts",
     "check": "npm run build && npm test && npm run check:architecture && npm run test:assemblies && npm run build:extension",
     "check:architecture": "tsx scripts/check-architecture.ts",
-    "build:extension": "node scripts/build-extension.mjs",
+    "build:extension": "tsc -p vscode-extension/tsconfig.json && node scripts/build-extension.mjs",
     "test:assemblies": "tsx scripts/verify-assemblies.ts",
     "test:vscode": "node scripts/test-vscode.mjs",
     "metrics": "tsx scripts/metrics.ts"
