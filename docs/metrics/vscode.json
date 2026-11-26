@@ -14,5 +14,9 @@
   {
     "file": "vscode-extension/src/extension.ts",
     "lines": 11
+  },
+  {
+    "file": "vscode-extension/src/integration.ts",
+    "lines": 47
   }
 ]

@@ -22,19 +22,19 @@
   "after": {
     "kernel": {
       "files": 41,
-      "lines": 1075,
-      "complexity": 394
+      "lines": 991,
+      "complexity": 366
     },
     "assembly": {
       "files": 6,
-      "lines": 103,
-      "complexity": 45
+      "lines": 119,
+      "complexity": 49
     },
     "plugin": {
-      "files": 4,
-      "lines": 139,
-      "complexity": 55
+      "files": 19,
+      "lines": 282,
+      "complexity": 123
     }
   },
-  "complexityDelta": 141
+  "complexityDelta": 185
 }

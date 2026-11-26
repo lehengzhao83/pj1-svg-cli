@@ -279,8 +279,8 @@
       "file": "src/cli/CommandRouter.ts",
       "category": "kernel",
       "responsibility": "CommandRouter",
-      "lines": 109,
-      "complexity": 44
+      "lines": 17,
+      "complexity": 7
     },
     {
       "file": "src/cli/Repl.ts",
@@ -496,8 +496,8 @@
       "file": "src/extensions/ExtensionRegistry.ts",
       "category": "kernel",
       "responsibility": "ExtensionRegistry",
-      "lines": 51,
-      "complexity": 27
+      "lines": 59,
+      "complexity": 36
     },
     {
       "file": "src/extensions/PluginContext.ts",
@@ -531,8 +531,8 @@
       "file": "src/host/CodeAssembly.ts",
       "category": "assembly",
       "responsibility": "CodeAssembly",
-      "lines": 4,
-      "complexity": 1
+      "lines": 15,
+      "complexity": 2
     },
     {
       "file": "src/host/Defaults.ts",
@@ -552,8 +552,8 @@
       "file": "src/host/PluginLoader.ts",
       "category": "assembly",
       "responsibility": "PluginLoader",
-      "lines": 37,
-      "complexity": 24
+      "lines": 42,
+      "complexity": 27
     },
     {
       "file": "src/infrastructure/NodeDirectoryReader.ts",
@@ -582,6 +582,111 @@
       "responsibility": "main",
       "lines": 5,
       "complexity": 1
+    },
+    {
+      "file": "src/plugins/box/Box.ts",
+      "category": "plugin",
+      "responsibility": "Box",
+      "lines": 22,
+      "complexity": 17
+    },
+    {
+      "file": "src/plugins/box/BoxAttributes.ts",
+      "category": "plugin",
+      "responsibility": "BoxAttributes",
+      "lines": 12,
+      "complexity": 5
+    },
+    {
+      "file": "src/plugins/box/BoxPlugin.ts",
+      "category": "plugin",
+      "responsibility": "BoxPlugin",
+      "lines": 7,
+      "complexity": 1
+    },
+    {
+      "file": "src/plugins/box/BoxProvider.ts",
+      "category": "plugin",
+      "responsibility": "BoxProvider",
+      "lines": 23,
+      "complexity": 9
+    },
+    {
+      "file": "src/plugins/box/BoxTypeLabel.ts",
+      "category": "plugin",
+      "responsibility": "BoxTypeLabel",
+      "lines": 7,
+      "complexity": 2
+    },
+    {
+      "file": "src/plugins/box/index.ts",
+      "category": "plugin",
+      "responsibility": "index",
+      "lines": 1,
+      "complexity": 0
+    },
+    {
+      "file": "src/plugins/dir/DirCommand.ts",
+      "category": "plugin",
+      "responsibility": "DirCommand",
+      "lines": 16,
+      "complexity": 12
+    },
+    {
+      "file": "src/plugins/dir/DirPlugin.ts",
+      "category": "plugin",
+      "responsibility": "DirPlugin",
+      "lines": 8,
+      "complexity": 2
+    },
+    {
+      "file": "src/plugins/dir/index.ts",
+      "category": "plugin",
+      "responsibility": "index",
+      "lines": 1,
+      "complexity": 0
+    },
+    {
+      "file": "src/plugins/stats/StatsCommand.ts",
+      "category": "plugin",
+      "responsibility": "StatsCommand",
+      "lines": 16,
+      "complexity": 6
+    },
+    {
+      "file": "src/plugins/stats/StatsPlugin.ts",
+      "category": "plugin",
+      "responsibility": "StatsPlugin",
+      "lines": 3,
+      "complexity": 1
+    },
+    {
+      "file": "src/plugins/stats/index.ts",
+      "category": "plugin",
+      "responsibility": "index",
+      "lines": 1,
+      "complexity": 0
+    },
+    {
+      "file": "src/plugins/tree-star/ModifiedStar.ts",
+      "category": "plugin",
+      "responsibility": "ModifiedStar",
+      "lines": 22,
+      "complexity": 12
+    },
+    {
+      "file": "src/plugins/tree-star/StarPlugin.ts",
+      "category": "plugin",
+      "responsibility": "StarPlugin",
+      "lines": 3,
+      "complexity": 1
+    },
+    {
+      "file": "src/plugins/tree-star/index.ts",
+      "category": "plugin",
+      "responsibility": "index",
+      "lines": 1,
+      "complexity": 0
     },
     {
       "file": "src/ports/DirectoryReader.ts",
