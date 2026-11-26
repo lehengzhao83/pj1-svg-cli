@@ -4,7 +4,9 @@
   "private": true,
   "description": "PJ1 Phase 1 object-oriented CLI SVG editor",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "cli": "tsx src/main.ts",
@@ -12,6 +14,14 @@
     "check": "npm run build && npm test && npm run check:architecture",
     "check:architecture": "tsx scripts/check-architecture.ts"
   },
-  "dependencies": { "@xmldom/xmldom": "^0.8.11" },
-  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.20.0", "typescript": "^5.9.0" }
+  "dependencies": {
+    "@xmldom/xmldom": "^0.8.11",
+    "saxes": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
 }

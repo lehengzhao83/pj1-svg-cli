@@ -1,0 +1,29 @@
+{
+  "name": "svg-phase2-tools",
+  "displayName": "SVG Phase 2 Tools",
+  "version": "1.0.0",
+  "publisher": "pj1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.cjs",
+  "contributes": {
+    "languages": [
+      {
+        "id": "svg",
+        "extensions": [
+          ".svg"
+        ],
+        "aliases": [
+          "SVG"
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node ../scripts/build-extension.mjs"
+  }
+}
