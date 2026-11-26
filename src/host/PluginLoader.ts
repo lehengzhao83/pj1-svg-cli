@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -20,6 +20,11 @@ export class PluginLoader {
     const require = createRequire(pathToFileURL(resolve(path)));
     modulePath = entry.module.startsWith('.') || isAbsolute(entry.module) ? resolve(dirname(path),entry.module) : require.resolve(entry.module);
     if (!existsSync(modulePath)) throw new Error();
+    if (statSync(modulePath).isDirectory()) {
+     const manifest = JSON.parse(readFileSync(resolve(modulePath,'package.json'),'utf8'));
+     const entry = manifest.main ?? (existsSync(resolve(modulePath,'index.js')) ? 'index.js' : 'index.ts');
+     modulePath = resolve(modulePath,entry);
+    }
    } catch { errors.push('error: plugin not found: '+entry.module); continue; }
    let name = entry.module;
    try {

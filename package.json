@@ -1,18 +1,22 @@
 {
   "name": "pj1-svg-cli",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "PJ1 Phase 1 object-oriented CLI SVG editor",
+  "description": "PJ1 Phase 2 plugin framework and VSCode SVG tools",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-plugin-manifests.mjs",
     "cli": "tsx src/main.ts",
     "test": "tsx --test test/*.test.ts",
-    "check": "npm run build && npm test && npm run check:architecture",
-    "check:architecture": "tsx scripts/check-architecture.ts"
+    "check": "npm run build && npm test && npm run check:architecture && npm run test:assemblies && npm run build:extension",
+    "check:architecture": "tsx scripts/check-architecture.ts",
+    "build:extension": "node scripts/build-extension.mjs",
+    "test:assemblies": "tsx scripts/verify-assemblies.ts",
+    "test:vscode": "node scripts/test-vscode.mjs",
+    "metrics": "tsx scripts/metrics.ts"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.8.11",

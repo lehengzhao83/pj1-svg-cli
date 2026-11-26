@@ -1,0 +1,15 @@
+dir
+init
+stats
+create g scene
+create box n 0 0 100 60 "Title" in scene
+stats
+set n label "Title v2"
+tree
+save saved.svg
+move n 1 2
+dir
+undo
+tree
+help
+

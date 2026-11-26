@@ -19,6 +19,10 @@ export class ExtensionRegistry implements PluginContext {
  readonly decorators = new Map<string, TreeDecorator>();
  readonly attributes = new Map<string, AttributeHandler>();
  private add<T extends {readonly name:string}>(map: Map<string,T>, category: string, value: T): void {
+  const methods: Record<string,string[]> = {shapes:['create','import'],commands:['execute'],decorators:['decorate'],attributes:['handles','apply']};
+  if (!value || typeof value.name!=='string' || !value.name || methods[category]!.some(method=>typeof (value as unknown as Record<string,unknown>)[method]!=='function')) {
+   throw new Error('invalid extension contract: '+category+'/'+value?.name);
+  }
   if (!value.name || map.has(value.name)) throw new Error('duplicate registration: '+category+'/'+value.name);
   map.set(value.name,value);
  }
