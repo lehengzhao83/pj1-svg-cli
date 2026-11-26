@@ -40,6 +40,11 @@ for (const file of files) {
     if (target.startsWith('.')) {
       const dependency = relative(root, resolve(dirname(path), target)).split(/[\\/]/u)[0]!;
       assert.ok(allowed[module]?.includes(dependency), `forbidden dependency: ${file} -> ${target}`);
+      if (module === 'plugins' && dependency === 'plugins') {
+        const own = file.split(/[\\/]/u)[1];
+        const other = relative(root, resolve(dirname(path), target)).split(/[\\/]/u)[1];
+        assert.equal(own, other, `plugin cannot depend on another plugin: ${file} -> ${target}`);
+      }
     } else {
       assert.ok(['cli', 'infrastructure', 'host'].includes(module), `external import in ${module}: ${target}`);
     }

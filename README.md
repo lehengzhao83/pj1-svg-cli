@@ -1,6 +1,6 @@
-# CLI SVG 编辑器 · PJ1 Phase 1
+# CLI SVG 编辑器 · PJ1 Phase 2
 
-TypeScript 面向对象实现，支持六种 SVG 元素、嵌套分组、文件读写及命令级撤销重做。需要 Node.js 22 或更新版本（推荐 24）。
+TypeScript 面向对象插件框架，支持 SVG 编辑、box 复合图形、stats/dir、树标签和 VSCode 文件标记与原生大纲。需要 Node.js 22 或更新版本（推荐 24）。
 
 ```sh
 npm ci
@@ -8,6 +8,8 @@ npm run cli
 ```
 
 输入 `help` 查看语法，`quit` 退出。验证：`npm run check`。
+
+代码装配：`npm run cli`；配置装配：`npm run cli -- --config plugins.config.json`；Phase 1 基线：`npm run cli -- --no-plugins`。VSCode 扩展构建：`npm run build:extension`。
 
 Windows 也可直接执行 `powershell -ExecutionPolicy Bypass -File .\run.ps1`。回放示例（Windows）：
 
