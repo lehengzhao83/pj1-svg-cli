@@ -11,7 +11,7 @@ const allowed: Readonly<Record<string, readonly string[]>> = {
   application: ['application', 'commands', 'domain', 'ports'],
   infrastructure: ['infrastructure', 'domain', 'ports'],
   cli: ['cli', 'application', 'commands', 'domain', 'extensions'],
-  extensions: ['extensions', 'domain', 'application', 'cli'],
+  extensions: ['extensions', 'domain', 'application', 'cli', 'ports'],
   builtins: ['builtins', 'extensions', 'domain', 'cli', 'application', 'commands'],
   host: ['host', 'builtins', 'extensions', 'domain', 'application', 'infrastructure', 'cli', 'plugins'],
   plugins: ['plugins', 'extensions', 'domain', 'application', 'cli', 'ports'],

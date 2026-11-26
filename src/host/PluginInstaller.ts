@@ -3,7 +3,7 @@ import { Plugin, Contributions } from '../extensions/PluginContext.js';
 export class PluginInstaller {
  constructor(private readonly registry: ExtensionRegistry) {}
  install(name: string, declared: Contributions, plugin: Plugin, options?: unknown): string | undefined {
-  const stage = new ExtensionRegistry();
+  const stage = new ExtensionRegistry(this.registry.directory,this.registry);
   try {
    if (!plugin || typeof plugin.activate !== 'function') throw new Error('invalid activate method');
    plugin.activate(stage,options);

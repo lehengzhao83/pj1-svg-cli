@@ -1,3 +1,4 @@
+import { DirectoryReader } from '../ports/DirectoryReader.js';
 import { ShapeProvider } from './ShapeProvider.js';
 import { Command } from './Command.js';
 import { TreeDecorator } from './TreeDecorator.js';
@@ -6,6 +7,13 @@ import { PluginContext, Contributions } from './PluginContext.js';
 import { Shape } from '../domain/Shape.js';
 import { SvgDocument } from '../domain/SvgDocument.js';
 export class ExtensionRegistry implements PluginContext {
+ constructor(readonly directory?: DirectoryReader, private readonly inherited?: ExtensionRegistry) {}
+ create(type: string,id: string,args: readonly string[]): Shape {
+  const provider=this.shapes.get(type) ?? this.inherited?.shapes.get(type);
+  if(!provider) throw new Error('unknown shape type: '+type+' (is the plugin loaded?)');
+  return provider.create(id,args);
+ }
+
  readonly shapes = new Map<string, ShapeProvider>();
  readonly commands = new Map<string, Command>();
  readonly decorators = new Map<string, TreeDecorator>();

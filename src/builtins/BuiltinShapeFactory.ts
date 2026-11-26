@@ -1,3 +1,4 @@
+import { ExtensionRegistry } from '../extensions/ExtensionRegistry.js';
 import { Circle } from '../domain/Circle.js';
 import { Ellipse } from '../domain/Ellipse.js';
 import { Group } from '../domain/Group.js';
@@ -19,8 +20,8 @@ export class BuiltinShapeFactory extends ShapeFactory {
     ['g', new ShapeDefinition([], id => new Group(id))],
   ]);
 
-  constructor() {
-    super();
+  constructor(registry = new ExtensionRegistry()) {
+    super(registry);
     for (const [name, definition] of this.definitions) this.registry.shape(new BuiltinShapeProvider(name,definition));
   }
 }
